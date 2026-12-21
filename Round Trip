@@ -1,0 +1,78 @@
+#include<bits/stdc++.h>
+using namespace std;
+using ll =  long long;
+#define int long long
+void dfs(vector<vector<int>>&adj,int node,vector<int>&vis,vector<int>&chain,bool& restrict,int prev)
+{
+    for(auto it:adj[node])
+    {
+        if(restrict)return;
+        if(vis[it]==1&&it!=prev)
+        {
+            chain.push_back(it);
+            restrict = true;
+        }
+        else if(it!=prev)
+        {
+            vis[it]=1;
+            chain.push_back(it);
+            dfs(adj,it,vis,chain,restrict,node);
+            if(restrict)return;
+            //vis[it] = 0;
+            chain.pop_back();
+        }
+    }
+}
+signed main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,m;
+    cin>>n>>m;
+    vector<vector<int>>adj(n+1);
+    for(int i=0;i<m;i++)
+    {
+        int node1,node2;
+        cin>>node1>>node2;
+        adj[node1].push_back(node2);
+        adj[node2].push_back(node1);
+    }
+    vector<int>chain;
+    vector<int>vis(n+1);
+    bool restrict = false;
+    for(int i=1;i<=n;i++)
+    {
+        if(vis[i]==0&&!restrict)
+        {
+            vis[i]=1;
+            chain.push_back(i);
+            dfs(adj,i,vis,chain,restrict,-1);
+            if(!restrict)
+            {
+            chain.pop_back();
+            }
+        }
+    } 
+    if(!restrict)cout<<"IMPOSSIBLE";
+    else
+    {
+        vector<int>ans1;
+        ans1.push_back(chain.back());
+        int size = chain.size()-2;
+        for(int i = size;i>=0;i--)
+        {
+            if(ans1[0]==chain[i])
+            {
+                ans1.push_back(chain[i]);
+                break;
+            }
+            ans1.push_back(chain[i]);
+        }
+        reverse(ans1.begin(),ans1.end());
+        cout<<ans1.size()<<"\n";
+        for(int i=0;i<ans1.size();i++)cout<<ans1[i]<<" ";
+    }
+    return 0;
+}
+    
+    
