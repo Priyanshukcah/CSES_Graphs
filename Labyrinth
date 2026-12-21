@@ -1,0 +1,100 @@
+#include<bits/stdc++.h>
+using namespace std;
+using ll =  long long;
+#define int long long
+signed main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,m;
+    cin>>n>>m;
+    vector<vector<char>>grid(n,vector<char>(m));
+    int start_x,start_y,end_y,end_x;
+    for(int i=0;i<n;i++)
+    {
+        for(int j=0;j<m;j++)
+        {
+            cin>>grid[i][j];
+            if(grid[i][j]=='A')
+            {
+                start_x = j;
+                start_y = i;
+            }
+            if(grid[i][j]=='B')
+            {
+                end_x = j;
+                end_y = i;
+            }
+        }
+    }
+    vector<vector<int>>dist(n,vector<int>(m,INT_MAX));
+    dist[start_y][start_x]=0;
+    queue<pair<int,int>>q;
+    q.push({start_y,start_x});
+    vector<int>delr = {1,0,-1,0};
+    vector<int>delc = {0,-1,0,1};
+    vector<int>reverse_dir = {'U','R','D','L'};
+    bool get_out = false;
+    while(!q.empty())
+    {
+        int y = q.front().first;
+        int x = q.front().second;
+        q.pop();
+        int distance = dist[y][x];
+        for(int i=0;i<4;i++)
+        {
+            int ny = delr[i]+y;
+            int nx = delc[i]+x;
+            if(nx>=0&&ny>=0&&nx<m&&ny<n&&grid[ny][nx]!='#'&&dist[ny][nx]>1+distance)
+            {
+                dist[ny][nx]=1+distance;
+                q.push({ny,nx});
+                if(grid[ny][nx]=='B')
+                {
+                    get_out = true;
+                    break;
+                }
+            }
+        }
+        if(get_out)break;
+    }
+    int dist_min = dist[end_y][end_x];
+    string ans ;
+    if(dist[end_y][end_x]==INT_MAX)
+    {
+        cout<<"NO";
+        return 0;
+    }
+    while(grid[end_y][end_x]!='A')
+    {
+        char dir;
+        int move_x,move_y;
+        int min_dist = INT_MAX;
+        for(int i=0;i<4;i++)
+        {
+            int ny = end_y+delr[i];
+            int nx = end_x+delc[i];
+            if(nx>=0&&nx<m&&ny>=0&&ny<n&&grid[ny][nx]!='#'&&dist[ny][nx]<min_dist)
+            {
+                min_dist= dist[ny][nx];
+                move_y = ny;
+                move_x = nx;
+                dir = reverse_dir[i];
+            }      
+        }
+            end_y = move_y;
+            end_x = move_x;
+            ans+=dir;
+    }
+     string ans2;
+        for(int i=ans.size()-1;i>=0;i--)
+        {
+            ans2+=ans[i];
+        }
+        cout<<"YES"<<"\n";
+        cout<<dist_min<<"\n";
+        cout<<ans2;
+    return 0;
+}
+    
+    
